@@ -34,20 +34,31 @@ const BUTTON: CSSProperties = {
 /** Floating bottom-right launcher button with the owl's head.
  *  Only keyboard focus sets the focused eyes: in Chrome a mouse press also focuses the button and would hide the blink. */
 export function OwlLauncher({ onOpen, busy = false, label = "Open assistant" }: { onOpen: () => void; busy?: boolean; label?: string }) {
-  const [eyes, setEyes] = useState<OwlEyes>("relaxed")
+  const [hovering, setHovering] = useState(false)
+  const [keyboardFocus, setKeyboardFocus] = useState(false)
+  const [pressed, setPressed] = useState(false)
+  const eyes: OwlEyes = pressed ? "closed" : busy || hovering || keyboardFocus ? "hunter" : "relaxed"
+  const release = () => setPressed(false)
   return (
     <button
       type="button"
       aria-label={label}
       style={BUTTON}
-      onPointerEnter={() => setEyes("hunter")}
-      onPointerLeave={() => setEyes("relaxed")}
-      onPointerDown={() => setEyes("closed")}
-      onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setEyes("hunter") }}
-      onBlur={() => setEyes("relaxed")}
-      onClick={() => { setEyes("hunter"); onOpen() }}
+      onPointerEnter={(e) => setHovering(e.pointerType !== "touch")}
+      onPointerLeave={() => { setHovering(false); release() }}
+      onPointerDown={(e) => {
+        if (e.button !== 0 || !e.isPrimary) return
+        setKeyboardFocus(false)
+        setPressed(true)
+      }}
+      onPointerUp={release}
+      onPointerCancel={() => { setHovering(false); release() }}
+      onLostPointerCapture={release}
+      onFocus={(e) => setKeyboardFocus(e.currentTarget.matches(":focus-visible"))}
+      onBlur={() => { setKeyboardFocus(false); release() }}
+      onClick={onOpen}
     >
-      <Owl eyes={busy ? "hunter" : eyes} />
+      <Owl eyes={eyes} />
     </button>
   )
 }

@@ -25,7 +25,7 @@ import { OwlLauncher } from "./src/OwlLauncher"
 
 `Owl` alone (`<Owl eyes="hunter" size={28} />`) works for headers and avatars. The component needs a bundler that imports `.webp` files (Vite, Next.js, etc.).
 
-Note: only keyboard focus sets the focused eyes. In Chrome a mouse press also focuses the button, which would otherwise hide the blink.
+Keyboard focus is independent of pointer hover. A primary press blinks even while busy; release or cancellation returns the correct face, and touch does not leave a permanent hover state. In the plain HTML demo, the launcher announces whether its panel is expanded; Escape closes it.
 
 ## License
 
